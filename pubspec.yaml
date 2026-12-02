@@ -1,0 +1,67 @@
+name: broker_vault
+description: Broker Vault - property listing manager for real estate agents and brokers.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State
+  provider: ^6.1.2
+
+  # Auth (Google login via Firebase)
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  google_sign_in: ^6.2.2
+
+  # Local database
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  uuid: ^4.5.1
+
+  # Media
+  image_picker: ^1.1.2
+  flutter_image_compress: ^2.3.0
+  video_player: ^2.9.2
+
+  # Maps & location (OpenStreetMap via flutter_map: no API key needed)
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+  geolocator: ^13.0.2
+
+  # Utilities
+  url_launcher: ^6.3.1
+  share_plus: ^10.1.2
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  min_sdk_android: 23
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/icon/splash_logo.png
+  android_12:
+    color: "#FFFFFF"
+    image: assets/icon/splash_logo.png

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1084023543411",
+    "project_id": "brokervault-e083a",
+    "storage_bucket": "brokervault-e083a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1084023543411:android:9c069ba4687393ac3e3c06",
+        "android_client_info": {
+          "package_name": "com.thanula.broker_vault"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1084023543411-dar51gm24nah59010htcti6lbe3foier.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.thanula.broker_vault",
+            "certificate_hash": "ea818cfff25d0197d2920b827e292c8740f8cd74"
+          }
+        },
+        {
+          "client_id": "1084023543411-42ejf16uum3qiqro2j10aved756obtfv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1byU_HTjkQ7jXRdaoj6-0qpRl45x1JfM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1084023543411-42ejf16uum3qiqro2j10aved756obtfv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
