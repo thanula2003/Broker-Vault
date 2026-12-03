@@ -1,4 +1,4 @@
-# 🏡 Broker Vault
+# Broker Vault
 
 **A free, offline-first property listing manager for Sri Lankan real estate agents and brokers.**
 Keep every listing — photos, videos, price, owner contact and map location — in your pocket, and find any of them in seconds.
