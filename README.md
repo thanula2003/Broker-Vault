@@ -43,4 +43,4 @@ Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributor
 
 ---
 
-Made in Sri Lanka 🇱🇰 by [@thanula2003](https://github.com/thanula2003)
+Made by Thanula
