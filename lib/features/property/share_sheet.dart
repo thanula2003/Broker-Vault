@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/property.dart';
+import '../../l10n/l10n_ext.dart';
 import '../../data/models/property_media.dart';
 import '../../services/share_service.dart';
 
@@ -18,10 +19,11 @@ Future<void> showShareSheet(
 }) async {
   final navigator = Navigator.of(context, rootNavigator: true);
   final messenger = ScaffoldMessenger.of(context);
+  final l = context.l10n;
 
   // Nothing to attach: share the text straight away.
   if (media.isEmpty) {
-    await ShareService.share(property, null, ShareMode.textOnly);
+    await ShareService.share(property, null, ShareMode.textOnly, l);
     return;
   }
 
@@ -48,17 +50,17 @@ Future<void> showShareSheet(
     ),
   );
   try {
-    final copied = await ShareService.share(property, await plan, mode, includeCaption: caption);
+    final copied = await ShareService.share(property, await plan, mode, l, includeCaption: caption);
     if (copied) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-          duration: Duration(seconds: 8),
-          content: Text('Details copied. Long-press the message box to paste them as the caption.'),
+        ..showSnackBar(SnackBar(
+          duration: const Duration(seconds: 8),
+          content: Text(l.detailsCopied),
         ));
     }
   } catch (e) {
-    messenger.showSnackBar(const SnackBar(content: Text('Could not open the share sheet')));
+    messenger.showSnackBar(SnackBar(content: Text(l.shareFailed)));
   } finally {
     navigator.pop();
   }
@@ -78,6 +80,7 @@ class _ShareSheetState extends State<_ShareSheet> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -89,15 +92,15 @@ class _ShareSheetState extends State<_ShareSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Share property', style: t.titleLarge),
+                Text(l.shareProperty, style: t.titleLarge),
                 const SizedBox(height: 2),
-                Text('The owner\'s phone number is never shared.', style: t.bodySmall),
+                Text(l.phoneNeverShared, style: t.bodySmall),
                 const SizedBox(height: 12),
                 _tile(
                   context,
                   icon: Icons.text_snippet_outlined,
-                  title: 'Details only',
-                  subtitle: 'Price, location, map link and description',
+                  title: l.detailsOnly,
+                  subtitle: l.detailsOnlySub,
                   mode: ShareMode.textOnly,
                 ),
                 if (plan == null)
@@ -110,20 +113,20 @@ class _ShareSheetState extends State<_ShareSheet> {
                     _tile(
                       context,
                       icon: Icons.photo_library_outlined,
-                      title: 'Details + photos',
+                      title: l.detailsPhotos,
                       subtitle: plan.photosCapped
-                          ? 'First ${plan.photos.length} of ${plan.totalPhotos} photos · ${_bytes(plan.photoBytes)}'
-                          : '${plan.photos.length} photo${plan.photos.length == 1 ? '' : 's'} · ${_bytes(plan.photoBytes)}',
+                          ? l.photosFirst(plan.photos.length, plan.totalPhotos, _bytes(plan.photoBytes))
+                          : l.photosCount(plan.photos.length, _bytes(plan.photoBytes)),
                       mode: ShareMode.photos,
                     ),
                   if (plan.videos.isNotEmpty)
                     _tile(
                       context,
                       icon: Icons.video_library_outlined,
-                      title: plan.photos.isEmpty ? 'Details + videos' : 'Details + photos + videos',
+                      title: plan.photos.isEmpty ? l.detailsVideos : l.detailsPhotosVideos,
                       subtitle: plan.videosAllowed
-                          ? '${plan.videos.length} video${plan.videos.length == 1 ? '' : 's'} · ${_bytes(plan.photoBytes + plan.videoBytes)} in total'
-                          : 'Too large (${_bytes(plan.photoBytes + plan.videoBytes)}). Share the videos from your gallery instead.',
+                          ? l.videosCount(plan.videos.length, _bytes(plan.photoBytes + plan.videoBytes))
+                          : l.tooLarge(_bytes(plan.photoBytes + plan.videoBytes)),
                       mode: ShareMode.photosAndVideos,
                       enabled: plan.videosAllowed,
                     ),
@@ -132,11 +135,8 @@ class _ShareSheetState extends State<_ShareSheet> {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                       value: _caption,
                       activeThumbColor: AppColors.g,
-                      title: const Text('Add details as caption'),
-                      subtitle: const Text(
-                        'Off (best for WhatsApp): photos go alone and the details are copied to paste. '
-                        'On: sent together, but some apps drop the photos.',
-                      ),
+                      title: Text(l.addCaption),
+                      subtitle: Text(l.captionHelp),
                       onChanged: (v) => setState(() => _caption = v),
                     ),
                 ],

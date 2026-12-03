@@ -4,17 +4,19 @@ import 'package:geolocator/geolocator.dart';
 
 enum LocationFix { locationSettings, appSettings }
 
+enum LocationProblem { gpsOff, denied, blocked, noFix }
+
 /// A user-friendly location failure (shown directly in a SnackBar).
 class LocationException implements Exception {
-  const LocationException(this.message, {this.fix});
+  const LocationException(this.problem, {this.fix});
 
-  final String message;
+  final LocationProblem problem;
 
   /// Which settings screen can fix the problem (null = nothing to open).
   final LocationFix? fix;
 
   @override
-  String toString() => message;
+  String toString() => problem.name;
 }
 
 class LocationService {
@@ -25,7 +27,7 @@ class LocationService {
   static Future<Position> current() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw const LocationException(
-        'Location (GPS) is turned off. Turn it on and try again.',
+        LocationProblem.gpsOff,
         fix: LocationFix.locationSettings,
       );
     }
@@ -35,11 +37,11 @@ class LocationService {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied) {
-      throw const LocationException('Location permission was denied.');
+      throw const LocationException(LocationProblem.denied);
     }
     if (permission == LocationPermission.deniedForever) {
       throw const LocationException(
-        'Location permission is blocked. Allow it in the app settings.',
+        LocationProblem.blocked,
         fix: LocationFix.appSettings,
       );
     }
@@ -52,9 +54,7 @@ class LocationService {
         ),
       );
     } on TimeoutException {
-      throw const LocationException(
-        'Could not get a GPS fix. Go outdoors or near a window and try again.',
-      );
+      throw const LocationException(LocationProblem.noFix);
     }
   }
 

@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/property_media.dart';
 import '../../services/media_service.dart';
 import '../../widgets/common.dart';
+import '../../l10n/l10n_ext.dart';
 
 /// Full-screen swipeable, zoomable image viewer.
 class ImageViewerScreen extends StatefulWidget {
@@ -90,10 +91,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(backgroundColor: Colors.black, title: const Text('Video')),
+      appBar: AppBar(backgroundColor: Colors.black, title: Text(context.l10n.video)),
       body: Center(
         child: _failed
-            ? const Text('Could not play this video', style: TextStyle(color: Colors.white70))
+            ? Text(context.l10n.cannotPlay, style: const TextStyle(color: Colors.white70))
             : !_ready
                 ? const CircularProgressIndicator(color: Colors.white)
                 : GestureDetector(
@@ -149,7 +150,7 @@ class VideoTile extends StatelessWidget {
           Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: small ? 30 : 56),
           if (!small) ...[
             const SizedBox(height: 6),
-            const Text('Tap to play', style: TextStyle(color: Colors.white70)),
+            Text(context.l10n.tapToPlay, style: const TextStyle(color: Colors.white70)),
           ],
         ],
       ),

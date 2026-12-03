@@ -14,6 +14,7 @@ import '../../widgets/map_preview.dart';
 import 'media_viewers.dart';
 import 'property_form_screen.dart';
 import 'share_sheet.dart';
+import '../../l10n/l10n_ext.dart';
 
 class PropertyDetailsScreen extends StatefulWidget {
   const PropertyDetailsScreen({super.key, required this.propertyId});
@@ -74,10 +75,11 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   }
 
   Future<void> _delete() async {
+    final l = context.l10n;
     final ok = await confirmDialog(
       context,
-      title: 'Delete property?',
-      message: '"${_p!.title}" and all its photos and videos will be permanently removed from this device.',
+      title: context.l10n.deleteTitle,
+      message: context.l10n.deleteMsg(_p!.title),
     );
     if (!ok || !mounted) return;
     await _repo.delete(_p!.id);
@@ -85,13 +87,14 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     _changed();
     Navigator.of(context).pop();
-    messenger.showSnackBar(const SnackBar(content: Text('Property deleted')));
+    messenger.showSnackBar(SnackBar(content: Text(l.propertyDeleted)));
   }
 
   Future<void> _share() => showShareSheet(context, property: _p!, media: _media);
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator(color: AppColors.g)));
     }
@@ -99,10 +102,10 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     if (p == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyState(
+        body: EmptyState(
           icon: Icons.search_off_rounded,
-          title: 'Property not found',
-          message: 'It may have been deleted.',
+          title: l.notFoundTitle,
+          message: l.notFoundMsg,
         ),
       );
     }
@@ -126,18 +129,18 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                   if (v.startsWith('status:')) _setStatus(v.substring(7));
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
+                  PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.edit))),
                   for (final s in AppConstants.statuses.entries)
                     if (s.key != p.status)
                       PopupMenuItem(
                         value: 'status:${s.key}',
-                        child: ListTile(leading: const Icon(Icons.flag_outlined), title: Text('Mark ${s.value}')),
+                        child: ListTile(leading: const Icon(Icons.flag_outlined), title: Text(l.markAs(l.status(s.key)))),
                       ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'delete',
                     child: ListTile(
-                      leading: Icon(Icons.delete_outline_rounded, color: AppColors.danger),
-                      title: Text('Delete', style: TextStyle(color: AppColors.danger)),
+                      leading: const Icon(Icons.delete_outline_rounded, color: AppColors.danger),
+                      title: Text(l.delete, style: const TextStyle(color: AppColors.danger)),
                     ),
                   ),
                 ],
@@ -188,13 +191,14 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
 
   Widget _content(Property p) {
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
     final facts = <(IconData, String, String)>[
-      (Icons.category_outlined, 'Type', Fmt.type(p.propertyType)),
-      if (p.landSize != null) (Icons.straighten_rounded, 'Land size', '${Fmt.number(p.landSize!)} ${p.landUnit}'),
-      if (p.floorAreaSqft != null) (Icons.square_foot_rounded, 'Floor area', '${Fmt.number(p.floorAreaSqft!)} sqft'),
-      if (p.bedrooms != null) (Icons.bed_outlined, 'Bedrooms', '${p.bedrooms}'),
-      if (p.bathrooms != null) (Icons.bathtub_outlined, 'Bathrooms', '${p.bathrooms}'),
-      (Icons.event_outlined, 'Added', Fmt.date(p.createdAt)),
+      (Icons.category_outlined, l.typeL, l.type(p.propertyType)),
+      if (p.landSize != null) (Icons.straighten_rounded, l.landSize, '${Fmt.number(p.landSize!)} ${l.landUnit(p.landUnit)}'),
+      if (p.floorAreaSqft != null) (Icons.square_foot_rounded, l.floorArea, l.sqftValue(Fmt.number(p.floorAreaSqft!))),
+      if (p.bedrooms != null) (Icons.bed_outlined, l.bedrooms, '${p.bedrooms}'),
+      if (p.bathrooms != null) (Icons.bathtub_outlined, l.bathrooms, '${p.bathrooms}'),
+      (Icons.event_outlined, l.added, Fmt.date(p.createdAt, l)),
     ];
 
     return Padding(
@@ -203,7 +207,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Pill(text: Fmt.listing(p.listingType), bg: AppColors.gpal, fg: AppColors.gdk),
+            Pill(text: l.listing(p.listingType), bg: AppColors.gpal, fg: AppColors.gdk),
             const SizedBox(width: 8),
             StatusBadge(p.status),
           ]),
@@ -213,7 +217,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
           Row(children: [
             const Icon(Icons.location_on_outlined, size: 18, color: AppColors.glt),
             const SizedBox(width: 4),
-            Expanded(child: Text(p.locationLabel, style: t.bodyLarge?.copyWith(color: AppColors.soft))),
+            Expanded(child: Text(l.locationLabel(p), style: t.bodyLarge?.copyWith(color: AppColors.soft))),
           ]),
           const SizedBox(height: 16),
           Container(
@@ -227,20 +231,18 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Price', style: TextStyle(color: AppColors.soft, fontSize: 13)),
+                Text(l.price, style: const TextStyle(color: AppColors.soft, fontSize: 13)),
                 const SizedBox(height: 2),
                 Text(
-                  '${Fmt.priceFull(p.price)}${Fmt.priceUnitSuffix(p.priceUnit)}',
+                  '${Fmt.priceFull(p.price, l)}${l.priceSuffix(p.priceUnit)}',
                   style: const TextStyle(color: AppColors.gold, fontSize: 24, fontWeight: FontWeight.w800),
                 ),
-                if (p.negotiable)
-                  const Text('Negotiable', style: TextStyle(color: AppColors.soft, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
           const SizedBox(height: 16),
           _card(
-            'Key details',
+            l.keyDetails,
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -274,11 +276,11 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
           ),
           if (p.description.isNotEmpty) ...[
             const SizedBox(height: 14),
-            _card('Description', Text(p.description, style: t.bodyLarge?.copyWith(height: 1.5))),
+            _card(l.description, Text(p.description, style: t.bodyLarge?.copyWith(height: 1.5))),
           ],
           const SizedBox(height: 14),
           _card(
-            'Location',
+            l.location,
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -293,7 +295,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                   const SizedBox(height: 12),
                 ],
                 if (p.address.isNotEmpty) Text(p.address, style: t.bodyLarge),
-                Text(p.locationLabel, style: t.bodyMedium),
+                Text(l.locationLabel(p), style: t.bodyMedium),
                 const SizedBox(height: 12),
                 if (p.latitude != null && p.longitude != null)
                   Row(children: [
@@ -301,7 +303,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                       child: OutlinedButton.icon(
                         onPressed: () => Contact.openMap(lat: p.latitude, lng: p.longitude),
                         icon: const Icon(Icons.map_outlined),
-                        label: const Text('Open map'),
+                        label: Text(l.openMap),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -309,7 +311,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                       child: FilledButton.icon(
                         onPressed: () => Contact.directions(lat: p.latitude!, lng: p.longitude!),
                         icon: const Icon(Icons.directions_rounded),
-                        label: const Text('Directions'),
+                        label: Text(l.directions),
                       ),
                     ),
                   ])
@@ -321,18 +323,18 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                           .join(', '),
                     ),
                     icon: const Icon(Icons.map_outlined),
-                    label: const Text('Search in Google Maps'),
+                    label: Text(l.searchMaps),
                   ),
               ],
             ),
           ),
           const SizedBox(height: 14),
           _card(
-            'Owner',
+            l.owner,
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ownerRow(Icons.person_outline_rounded, p.ownerName.isEmpty ? 'Not set' : p.ownerName),
+                _ownerRow(Icons.person_outline_rounded, p.ownerName.isEmpty ? l.notSet : p.ownerName),
                 if (p.ownerPhone.isNotEmpty) _ownerRow(Icons.phone_outlined, p.ownerPhone, phone: p.ownerPhone),
                 if (p.ownerPhone2.isNotEmpty) _ownerRow(Icons.phone_outlined, p.ownerPhone2, phone: p.ownerPhone2),
               ],
@@ -344,6 +346,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   }
 
   Widget _ownerRow(IconData icon, String text, {String? phone}) {
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(children: [
@@ -352,12 +355,12 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
         Expanded(child: Text(text, style: const TextStyle(fontSize: 15, color: AppColors.txt))),
         if (phone != null) ...[
           IconButton(
-            tooltip: 'SMS',
+            tooltip: l.sms,
             onPressed: () => Contact.sms(phone),
             icon: const Icon(Icons.sms_outlined, color: AppColors.soft),
           ),
           IconButton(
-            tooltip: 'Call',
+            tooltip: l.call,
             onPressed: () => Contact.call(phone),
             icon: const Icon(Icons.call_rounded, color: AppColors.g),
           ),
@@ -388,6 +391,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   }
 
   Widget _contactBar(Property p) {
+    final l = context.l10n;
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
@@ -398,9 +402,9 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
         child: Row(children: [
           Expanded(
             child: OutlinedButton.icon(
-              onPressed: () => Contact.whatsApp(p.ownerPhone, message: 'Hi, regarding your property: ${p.title}'),
+              onPressed: () => Contact.whatsApp(p.ownerPhone, message: l.whatsappMsg(p.title)),
               icon: const Icon(Icons.chat_rounded),
-              label: const Text('WhatsApp'),
+              label: Text(l.whatsapp),
             ),
           ),
           const SizedBox(width: 12),
@@ -408,7 +412,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
             child: FilledButton.icon(
               onPressed: () => Contact.call(p.ownerPhone),
               icon: const Icon(Icons.call_rounded),
-              label: const Text('Call owner'),
+              label: Text(l.callOwner),
             ),
           ),
         ]),

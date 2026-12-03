@@ -1,47 +1,40 @@
 import 'package:intl/intl.dart';
 
-import '../constants.dart';
+import '../../l10n/l10n_ext.dart';
 
 class Fmt {
   Fmt._();
 
   static final _full = NumberFormat.decimalPattern('en_US');
 
-  /// 12500000 -> "Rs. 12.5M", 850000 -> "Rs. 850K" (for cards)
-  static String priceShort(double? v) {
-    if (v == null || v <= 0) return 'Price on request';
-    if (v >= 1e9) return 'Rs. ${_trim(v / 1e9)}B';
-    if (v >= 1e6) return 'Rs. ${_trim(v / 1e6)}M';
-    if (v >= 1e3) return 'Rs. ${_trim(v / 1e3)}K';
-    return 'Rs. ${v.toStringAsFixed(0)}';
+  /// English: 12500000 -> "Rs. 12.5M". Sinhala/Tamil use lakh / crore, the way
+  /// prices are spoken in Sri Lanka: "රු. 25 ලක්ෂ", "ரூ. 25 லட்சம்".
+  static String priceShort(double? v, AppStrings l) {
+    if (v == null || v <= 0) return l.priceOnRequest;
+    if (l.isEn) {
+      if (v >= 1e9) return '${l.rs} ${_trim(v / 1e9)}B';
+      if (v >= 1e6) return '${l.rs} ${_trim(v / 1e6)}M';
+      if (v >= 1e3) return '${l.rs} ${_trim(v / 1e3)}K';
+      return '${l.rs} ${v.toStringAsFixed(0)}';
+    }
+    if (v >= 1e7) return '${l.rs} ${_trim(v / 1e7)} ${l.crore}';
+    if (v >= 1e5) return '${l.rs} ${_trim(v / 1e5)} ${l.lakh}';
+    return '${l.rs} ${_full.format(v.round())}';
   }
 
   /// 12500000 -> "Rs. 12,500,000" (for details)
-  static String priceFull(double? v) {
-    if (v == null || v <= 0) return 'Price on request';
-    return 'Rs. ${_full.format(v.round())}';
+  static String priceFull(double? v, AppStrings l) {
+    if (v == null || v <= 0) return l.priceOnRequest;
+    return '${l.rs} ${_full.format(v.round())}';
   }
 
-  static String priceUnitSuffix(String unit) {
-    switch (unit) {
-      case 'per_perch':
-        return ' / perch';
-      case 'per_month':
-        return ' / month';
-      case 'per_acre':
-        return ' / acre';
-      default:
-        return '';
+  static String date(DateTime d, AppStrings l) {
+    try {
+      return DateFormat('d MMM yyyy', l.locale.languageCode).format(d);
+    } catch (_) {
+      return DateFormat('d MMM yyyy', 'en').format(d);
     }
   }
-
-  static String label(Map<String, String> map, String key) => map[key] ?? key;
-
-  static String type(String key) => label(AppConstants.propertyTypes, key);
-  static String listing(String key) => label(AppConstants.listingTypes, key);
-  static String status(String key) => label(AppConstants.statuses, key);
-
-  static String date(DateTime d) => DateFormat('d MMM yyyy').format(d);
 
   static String number(double v) => _trim(v);
 

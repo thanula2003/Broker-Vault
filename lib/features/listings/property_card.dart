@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/property.dart';
 import '../../widgets/common.dart';
+import '../../l10n/l10n_ext.dart';
 
 class PropertyCard extends StatelessWidget {
   const PropertyCard({
@@ -20,12 +21,13 @@ class PropertyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = property;
+    final l = context.l10n;
     final facts = <(IconData, String)>[
       if (p.landSize != null)
-        (Icons.straighten_rounded, '${Fmt.number(p.landSize!)} ${p.landUnit == 'acres' ? 'ac' : 'p'}'),
-      if (p.bedrooms != null) (Icons.bed_outlined, '${p.bedrooms} bed'),
-      if (p.bathrooms != null) (Icons.bathtub_outlined, '${p.bathrooms} bath'),
-      if (p.floorAreaSqft != null) (Icons.square_foot_rounded, '${Fmt.number(p.floorAreaSqft!)} sqft'),
+        (Icons.straighten_rounded, '${Fmt.number(p.landSize!)} ${l.landUnitShort(p.landUnit)}'),
+      if (p.bedrooms != null) (Icons.bed_outlined, l.bedShort(p.bedrooms!)),
+      if (p.bathrooms != null) (Icons.bathtub_outlined, l.bathShort(p.bathrooms!)),
+      if (p.floorAreaSqft != null) (Icons.square_foot_rounded, l.sqftValue(Fmt.number(p.floorAreaSqft!))),
     ];
 
     return Container(
@@ -53,7 +55,7 @@ class PropertyCard extends StatelessWidget {
                       left: 10,
                       top: 10,
                       child: Row(children: [
-                        Pill(text: Fmt.listing(p.listingType), bg: AppColors.gdk, fg: Colors.white),
+                        Pill(text: l.listing(p.listingType), bg: AppColors.gdk, fg: Colors.white),
                         const SizedBox(width: 6),
                         if (p.status != 'available') StatusBadge(p.status),
                       ]),
@@ -87,7 +89,7 @@ class PropertyCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            Fmt.priceShort(p.price) + Fmt.priceUnitSuffix(p.priceUnit),
+                            Fmt.priceShort(p.price, l) + l.priceSuffix(p.priceUnit),
                             style: const TextStyle(
                               color: AppColors.gold,
                               fontSize: 18,
@@ -95,7 +97,7 @@ class PropertyCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Text(Fmt.type(p.propertyType),
+                        Text(l.type(p.propertyType),
                             style: const TextStyle(
                                 color: AppColors.g, fontWeight: FontWeight.w600, fontSize: 12.5)),
                       ],
@@ -113,7 +115,7 @@ class PropertyCard extends StatelessWidget {
                       const Icon(Icons.location_on_outlined, size: 16, color: AppColors.muted),
                       const SizedBox(width: 3),
                       Expanded(
-                        child: Text(p.locationLabel,
+                        child: Text(l.locationLabel(p),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: AppColors.soft, fontSize: 13)),

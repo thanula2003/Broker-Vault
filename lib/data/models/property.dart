@@ -6,7 +6,6 @@ class Property {
   final String listingType; // sale | rent | lease
   final double? price;
   final String priceUnit; // total | per_perch | per_month | per_acre
-  final bool negotiable;
   final double? landSize;
   final String landUnit; // perches | acres
   final double? floorAreaSqft;
@@ -41,7 +40,6 @@ class Property {
     required this.listingType,
     this.price,
     this.priceUnit = 'total',
-    this.negotiable = false,
     this.landSize,
     this.landUnit = 'perches',
     this.floorAreaSqft,
@@ -65,11 +63,6 @@ class Property {
     this.coverPath,
   });
 
-  String get locationLabel {
-    final parts = [city, district].where((e) => e.trim().isNotEmpty).toList();
-    return parts.isEmpty ? 'Location not set' : parts.join(', ');
-  }
-
   Property copyWith({bool? isFavorite, String? status, DateTime? updatedAt}) =>
       Property.fromMap({
         ...toMap(),
@@ -87,7 +80,6 @@ class Property {
         'listing_type': listingType,
         'price': price,
         'price_unit': priceUnit,
-        'negotiable': negotiable ? 1 : 0,
         'land_size': landSize,
         'land_unit': landUnit,
         'floor_area_sqft': floorAreaSqft,
@@ -123,7 +115,6 @@ class Property {
       listingType: m['listing_type'] as String,
       price: d(m['price']),
       priceUnit: (m['price_unit'] as String?) ?? 'total',
-      negotiable: (m['negotiable'] as int? ?? 0) == 1,
       landSize: d(m['land_size']),
       landUnit: (m['land_unit'] as String?) ?? 'perches',
       floorAreaSqft: d(m['floor_area_sqft']),

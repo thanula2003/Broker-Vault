@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/property_filter.dart';
+import '../../l10n/l10n_ext.dart';
 import '../../widgets/type_picker.dart';
 
 /// Bottom sheet that returns an updated [PropertyFilter], or null if dismissed.
@@ -48,6 +49,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       );
 
   Widget _chips(Map<String, String> options, String? selected, ValueChanged<String?> onChanged) {
+    // options: key -> already translated label
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -64,6 +66,7 @@ class _FilterSheetState extends State<_FilterSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: DraggableScrollableSheet(
@@ -82,7 +85,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
               child: Row(
                 children: [
-                  Text('Filter & sort', style: Theme.of(context).textTheme.titleLarge),
+                  Text(l.filterSort, style: Theme.of(context).textTheme.titleLarge),
                   const Spacer(),
                   TextButton(
                     onPressed: () => setState(() {
@@ -90,7 +93,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                       _minCtrl.clear();
                       _maxCtrl.clear();
                     }),
-                    child: const Text('Reset'),
+                    child: Text(l.reset),
                   ),
                 ],
               ),
@@ -100,51 +103,52 @@ class _FilterSheetState extends State<_FilterSheet> {
                 controller: scroll,
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                 children: [
-                  _section('Sort by'),
+                  _section(l.sortBy),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
                       for (final s in SortOption.values)
                         ChoiceChip(
-                          label: Text(s.label),
+                          label: Text(l.sort(s)),
                           selected: f.sort == s,
                           onSelected: (_) => setState(() => f = f.copyWith(sort: s)),
                         ),
                     ],
                   ),
-                  _section('Listing type'),
-                  _chips(AppConstants.listingTypes, f.listingType,
+                  _section(l.listingTypeL),
+                  _chips({for (final k in AppConstants.listingTypes.keys) k: l.listing(k)}, f.listingType,
                       (v) => setState(() => f = f.copyWith(listingType: () => v))),
-                  _section('Property type'),
+                  _section(l.propertyTypeL),
                   GroupedTypeChips(
                     selected: f.propertyType,
                     allowDeselect: true,
+                    plural: true,
                     onChanged: (v) => setState(() => f = f.copyWith(propertyType: () => v)),
                   ),
-                  _section('Status'),
-                  _chips(AppConstants.statuses, f.status,
+                  _section(l.statusL),
+                  _chips({for (final k in AppConstants.statuses.keys) k: l.status(k)}, f.status,
                       (v) => setState(() => f = f.copyWith(status: () => v))),
-                  _section('District'),
+                  _section(l.district),
                   DropdownButtonFormField<String?>(
                     key: ValueKey(f.district), // rebuilds when Reset clears it
                     initialValue: f.district,
                     isExpanded: true,
-                    decoration: const InputDecoration(hintText: 'Any district'),
+                    decoration: InputDecoration(hintText: l.anyDistrict),
                     items: [
-                      const DropdownMenuItem<String?>(value: null, child: Text('Any district')),
+                      DropdownMenuItem<String?>(value: null, child: Text(l.anyDistrict)),
                       for (final d in AppConstants.districts)
-                        DropdownMenuItem<String?>(value: d, child: Text(d)),
+                        DropdownMenuItem<String?>(value: d, child: Text(l.districtName(d))),
                     ],
                     onChanged: (v) => setState(() => f = f.copyWith(district: () => v)),
                   ),
-                  _section('Price (Rs.)'),
+                  _section(l.priceRs),
                   Row(children: [
                     Expanded(
                       child: TextField(
                         controller: _minCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(hintText: 'Min'),
+                        decoration: InputDecoration(hintText: l.min),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -152,11 +156,11 @@ class _FilterSheetState extends State<_FilterSheet> {
                       child: TextField(
                         controller: _maxCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(hintText: 'Max'),
+                        decoration: InputDecoration(hintText: l.max),
                       ),
                     ),
                   ]),
-                  _section('Bedrooms'),
+                  _section(l.bedrooms),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -186,7 +190,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                         maxPrice: () => _parse(_maxCtrl.text),
                       ),
                     ),
-                    child: const Text('Show results'),
+                    child: Text(l.showResults),
                   ),
                 ),
               ),

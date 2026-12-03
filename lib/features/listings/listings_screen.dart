@@ -11,6 +11,7 @@ import '../../widgets/common.dart';
 import '../property/property_details_screen.dart';
 import 'filter_sheet.dart';
 import 'property_card.dart';
+import '../../l10n/l10n_ext.dart';
 
 /// Used for both the main Listings tab and the Favorites tab.
 class ListingsScreen extends StatefulWidget {
@@ -89,12 +90,13 @@ class _ListingsScreenState extends State<ListingsScreen> with AutomaticKeepAlive
 
   Widget _header(PropertyListController c) {
     final active = c.filter.activeCount;
+    final l = context.l10n;
     return SliverAppBar(
       pinned: true,
       expandedHeight: 150,
       toolbarHeight: 64,
       title: widget.favoritesOnly
-          ? const Text('Favorites')
+          ? Text(l.navFavorites)
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -133,7 +135,7 @@ class _ListingsScreenState extends State<ListingsScreen> with AutomaticKeepAlive
                   onChanged: c.setQuery,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search title, city, owner, phone…',
+                    hintText: l.searchHint,
                     prefixIcon: const Icon(Icons.search_rounded, color: AppColors.g),
                     suffixIcon: _search.text.isEmpty
                         ? null
@@ -178,7 +180,11 @@ class _ListingsScreenState extends State<ListingsScreen> with AutomaticKeepAlive
   }
 
   Widget _typeChips(PropertyListController c) {
-    final entries = <String?, String>{null: 'All', ...AppConstants.propertyGroups};
+    final l = context.l10n;
+    final entries = <String?, String>{
+      null: l.all,
+      for (final k in AppConstants.propertyGroups.keys) k: l.group(k),
+    };
     return SliverToBoxAdapter(
       child: SizedBox(
         height: 56,
@@ -205,6 +211,7 @@ class _ListingsScreenState extends State<ListingsScreen> with AutomaticKeepAlive
   }
 
   List<Widget> _body(PropertyListController c) {
+    final l = context.l10n;
     if (c.items.isEmpty && c.loading) {
       return const [
         SliverFillRemaining(child: Center(child: CircularProgressIndicator(color: AppColors.g))),
@@ -216,9 +223,9 @@ class _ListingsScreenState extends State<ListingsScreen> with AutomaticKeepAlive
           hasScrollBody: false,
           child: EmptyState(
             icon: Icons.error_outline_rounded,
-            title: 'Something went wrong',
-            message: 'Could not load listings.',
-            action: OutlinedButton(onPressed: c.refresh, child: const Text('Try again')),
+            title: l.errorTitle,
+            message: l.errorLoad,
+            action: OutlinedButton(onPressed: c.refresh, child: Text(l.tryAgain)),
           ),
         ),
       ];
@@ -233,13 +240,11 @@ class _ListingsScreenState extends State<ListingsScreen> with AutomaticKeepAlive
                 ? Icons.favorite_border_rounded
                 : (searching ? Icons.search_off_rounded : Icons.home_work_outlined),
             title: widget.favoritesOnly
-                ? 'No favorites yet'
-                : (searching ? 'No matching properties' : 'No properties yet'),
+                ? l.noFavTitle
+                : (searching ? l.noMatchTitle : l.noPropsTitle),
             message: widget.favoritesOnly
-                ? 'Tap the heart on a listing to keep it here.'
-                : (searching
-                    ? 'Try a different search or clear the filters.'
-                    : 'Tap "Add property" to save your first listing.'),
+                ? l.noFavMsg
+                : (searching ? l.noMatchMsg : l.noPropsMsg),
           ),
         ),
       ];

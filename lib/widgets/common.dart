@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
-import '../core/utils/formatters.dart';
 import '../services/media_service.dart';
+import '../l10n/l10n_ext.dart';
 
 /// Shows a stored (relative-path) image, with a green placeholder fallback.
 class LocalImage extends StatelessWidget {
@@ -59,7 +59,7 @@ class StatusBadge extends StatelessWidget {
       'reserved' => (AppColors.gold, Colors.white),
       _ => (AppColors.g, Colors.white),
     };
-    return Pill(text: Fmt.status(status), bg: bg, fg: fg);
+    return Pill(text: context.l10n.status(status), bg: bg, fg: fg);
   }
 }
 
@@ -122,9 +122,10 @@ Future<bool> confirmDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmText = 'Delete',
+  String? confirmText,
   bool danger = true,
 }) async {
+  final l = context.l10n;
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -132,11 +133,11 @@ Future<bool> confirmDialog(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
         FilledButton(
           style: danger ? FilledButton.styleFrom(backgroundColor: AppColors.danger, minimumSize: const Size(0, 40)) : null,
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmText),
+          child: Text(confirmText ?? l.delete),
         ),
       ],
     ),

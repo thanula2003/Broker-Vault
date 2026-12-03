@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../listings/listings_screen.dart';
 import '../profile/profile_screen.dart';
 import '../property/property_form_screen.dart';
+import '../../l10n/l10n_ext.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.user});
@@ -24,6 +25,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       body: IndexedStack(
         index: _index,
@@ -38,26 +40,26 @@ class _HomeShellState extends State<HomeShell> {
           : FloatingActionButton.extended(
               onPressed: _openAdd,
               icon: const Icon(Icons.add_home_work_rounded),
-              label: const Text('Add property', style: TextStyle(fontWeight: FontWeight.w600)),
+              label: Text(l.addProperty, style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Listings',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: l.navListings,
           ),
           NavigationDestination(
-            icon: Icon(Icons.favorite_border_rounded),
-            selectedIcon: Icon(Icons.favorite_rounded),
-            label: 'Favorites',
+            icon: const Icon(Icons.favorite_border_rounded),
+            selectedIcon: const Icon(Icons.favorite_rounded),
+            label: l.navFavorites,
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
+            icon: const Icon(Icons.person_outline_rounded),
+            selectedIcon: const Icon(Icons.person_rounded),
+            label: l.navProfile,
           ),
         ],
       ),

@@ -4,6 +4,8 @@ import '../../core/constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/language_selector.dart';
+import '../../l10n/l10n_ext.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -23,7 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sign-in failed. Check your internet connection and try again.')),
+        SnackBar(content: Text(context.l10n.signInFailed)),
       );
       debugPrint('Google sign-in error: $e');
     } finally {
@@ -44,10 +46,17 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: IntrinsicHeight(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    child: Column(
               children: [
+                const SizedBox(height: 14),
+                const Align(alignment: Alignment.centerRight, child: LanguagePills()),
                 const Spacer(flex: 2),
                 Container(
                   width: 120,
@@ -70,14 +79,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'All your property listings, photos and owner\ncontacts — safely in your pocket.',
+                  context.l10n.appTagline,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 15, height: 1.45),
                 ),
                 const Spacer(flex: 3),
-                const _Feature(icon: Icons.photo_library_outlined, text: 'Photos, videos & prices'),
-                const _Feature(icon: Icons.search_rounded, text: 'Find any listing in seconds'),
-                const _Feature(icon: Icons.wifi_off_rounded, text: 'Works offline'),
+                _Feature(icon: Icons.photo_library_outlined, text: context.l10n.featPhotos),
+                _Feature(icon: Icons.search_rounded, text: context.l10n.featSearch),
+                _Feature(icon: Icons.wifi_off_rounded, text: context.l10n.featOffline),
                 const SizedBox(height: 28),
                 SizedBox(
                   width: double.infinity,
@@ -99,24 +108,31 @@ class _LoginScreenState extends State<LoginScreen> {
                             height: 22,
                             child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.g),
                           )
-                        : const Row(
+                        : Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              _GoogleG(),
-                              SizedBox(width: 12),
-                              Text('Continue with Google',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                              const _GoogleG(),
+                              const SizedBox(width: 12),
+                              Flexible(
+                                child: Text(context.l10n.continueGoogle,
+                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                              ),
                             ],
                           ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'By continuing you agree to our Terms & Privacy Policy',
+                  context.l10n.terms,
+                  textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white.withValues(alpha: .7), fontSize: 12),
                 ),
                 const SizedBox(height: 20),
               ],
+            ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -145,7 +161,9 @@ class _Feature extends StatelessWidget {
             child: Icon(icon, color: AppColors.goldp, size: 20),
           ),
           const SizedBox(width: 14),
-          Text(text, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500)),
+          Expanded(
+            child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500)),
+          ),
         ],
       ),
     );

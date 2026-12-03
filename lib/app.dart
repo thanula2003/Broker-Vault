@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/constants.dart';
@@ -10,10 +11,14 @@ import 'features/auth/login_screen.dart';
 import 'features/home/home_shell.dart';
 import 'services/auth_service.dart';
 import 'widgets/app_logo.dart';
+import 'l10n/app_strings.dart';
 import 'state/data_changes.dart';
+import 'state/locale_controller.dart';
 
 class BrokerVaultApp extends StatelessWidget {
-  const BrokerVaultApp({super.key});
+  const BrokerVaultApp({super.key, required this.localeController});
+
+  final LocaleController localeController;
 
   @override
   Widget build(BuildContext context) {
@@ -21,12 +26,23 @@ class BrokerVaultApp extends StatelessWidget {
       providers: [
         Provider(create: (_) => PropertyRepository()),
         ChangeNotifierProvider(create: (_) => DataChanges()),
+        ChangeNotifierProvider.value(value: localeController),
       ],
-      child: MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        home: const AuthGate(),
+      child: Consumer<LocaleController>(
+        builder: (context, lc, _) => MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          locale: lc.locale,
+          supportedLocales: AppStrings.supported,
+          localizationsDelegates: const [
+            AppStrings.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const AuthGate(),
+        ),
       ),
     );
   }

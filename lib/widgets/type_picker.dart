@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants.dart';
 import '../core/theme/app_colors.dart';
+import '../l10n/l10n_ext.dart';
 
 const _groupIcons = <String, IconData>{
   'residential': Icons.home_outlined,
@@ -16,6 +17,7 @@ class GroupedTypeChips extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.allowDeselect = false,
+    this.plural = false,
   });
 
   final String? selected;
@@ -24,8 +26,12 @@ class GroupedTypeChips extends StatelessWidget {
   final ValueChanged<String?> onChanged;
   final bool allowDeselect;
 
+  /// Show plural names (used by the filter sheet).
+  final bool plural;
+
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -36,7 +42,7 @@ class GroupedTypeChips extends StatelessWidget {
               Icon(_groupIcons[group.key], size: 18, color: AppColors.g),
               const SizedBox(width: 6),
               Text(
-                AppConstants.propertyGroups[group.key] ?? group.key,
+                l.group(group.key),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   color: AppColors.soft,
@@ -51,7 +57,7 @@ class GroupedTypeChips extends StatelessWidget {
             children: [
               for (final t in group.value.entries)
                 ChoiceChip(
-                  label: Text(t.value),
+                  label: Text(plural ? l.typePlural(t.key) : l.type(t.key)),
                   selected: selected == t.key,
                   showCheckmark: false,
                   onSelected: (on) => onChanged(on ? t.key : (allowDeselect ? null : t.key)),
@@ -93,7 +99,7 @@ Future<String?> showPropertyTypePicker(BuildContext context, String current) {
             ),
           ),
           const SizedBox(height: 14),
-          Text('Property type', style: Theme.of(ctx).textTheme.titleLarge),
+          Text(ctx.l10n.propertyTypeL, style: Theme.of(ctx).textTheme.titleLarge),
           GroupedTypeChips(
             selected: current,
             onChanged: (k) => Navigator.pop(ctx, k),

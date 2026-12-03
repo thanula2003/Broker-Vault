@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../core/constants.dart';
 import '../core/utils/formatters.dart';
+import '../l10n/l10n_ext.dart';
 import '../data/models/property.dart';
 import '../data/models/property_media.dart';
 import 'media_service.dart';
@@ -50,20 +51,20 @@ class ShareService {
   static const maxTotalBytes = 100 * 1024 * 1024;
 
   /// Plain-text summary. The owner's phone number is intentionally left out.
-  static String buildText(Property p) {
+  static String buildText(Property p, AppStrings l) {
     final lines = [
       p.title,
-      '${Fmt.listing(p.listingType)} · ${Fmt.type(p.propertyType)}',
-      '💰 ${Fmt.priceFull(p.price)}${Fmt.priceUnitSuffix(p.priceUnit)}${p.negotiable ? ' (Negotiable)' : ''}',
-      '📍 ${p.locationLabel}',
-      if (p.landSize != null) '📐 ${Fmt.number(p.landSize!)} ${p.landUnit}',
-      if (p.floorAreaSqft != null) '🏠 ${Fmt.number(p.floorAreaSqft!)} sqft',
-      if (p.bedrooms != null) '🛏 ${p.bedrooms} bedrooms',
-      if (p.bathrooms != null) '🚿 ${p.bathrooms} bathrooms',
+      '${l.listing(p.listingType)} · ${l.type(p.propertyType)}',
+      '💰 ${Fmt.priceFull(p.price, l)}${l.priceSuffix(p.priceUnit)}',
+      '📍 ${l.locationLabel(p)}',
+      if (p.landSize != null) '📐 ${Fmt.number(p.landSize!)} ${l.landUnit(p.landUnit)}',
+      if (p.floorAreaSqft != null) '🏠 ${l.sqftValue(Fmt.number(p.floorAreaSqft!))}',
+      if (p.bedrooms != null) '🛏 ${l.shareBedrooms(p.bedrooms!)}',
+      if (p.bathrooms != null) '🚿 ${l.shareBathrooms(p.bathrooms!)}',
       if (p.latitude != null && p.longitude != null)
         '🗺 https://www.google.com/maps/search/?api=1&query=${p.latitude},${p.longitude}',
       if (p.description.isNotEmpty) '\n${p.description}',
-      '\nShared via ${AppConstants.appName}',
+      '\n${l.sharedVia(AppConstants.appName)}',
     ];
     return lines.join('\n');
   }
@@ -137,10 +138,11 @@ class ShareService {
   static Future<bool> share(
     Property property,
     SharePlan? plan,
-    ShareMode mode, {
+    ShareMode mode,
+    AppStrings l, {
     bool includeCaption = false,
   }) async {
-    final text = buildText(property);
+    final text = buildText(property, l);
 
     if (mode == ShareMode.textOnly || plan == null) {
       await Share.share(text, subject: property.title);

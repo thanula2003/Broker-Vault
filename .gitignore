@@ -2,22 +2,36 @@
 .dart_tool/
 .packages
 .pub/
+.pub-cache/
 build/
 .flutter-plugins
 .flutter-plugins-dependencies
-.pub-cache/
+.metadata.bak
+coverage/
 
 # IDE
 .idea/
 .vscode/
+*.iml
 
 # Android
 android/.gradle/
 android/local.properties
-android/key.properties
 android/app/debug/
 android/app/profile/
 android/app/release/
+android/captures/
+android/gradle-wrapper.jar
+*.apk
+*.aab
+
+# Signing keys: NEVER commit these
+android/key.properties
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pem
 
 # iOS
 ios/Flutter/.last_build_id
@@ -39,3 +53,9 @@ ios/Flutter/ephemeral/
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Optional: uncomment these two lines ONLY if you keep the repo public.
+# After that, anyone who clones the repo must regenerate the Firebase files.
+android/app/google-services.json
+lib/firebase_options.dart

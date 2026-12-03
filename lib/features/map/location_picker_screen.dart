@@ -6,6 +6,7 @@ import '../../core/map_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../services/location_service.dart';
 import '../../widgets/location_feedback.dart';
+import '../../l10n/l10n_ext.dart';
 
 /// Full-screen map: drag the map so the fixed red pin sits on the property,
 /// then tap "Confirm location". Pops with the chosen [LatLng].
@@ -48,8 +49,9 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Pick location')),
+      appBar: AppBar(title: Text(l.pickLocation)),
       body: Column(
         children: [
           Expanded(
@@ -73,9 +75,9 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                       userAgentPackageName: MapConfig.userAgent,
                     ),
                     const SimpleAttributionWidget(
-                       source: Text('© OpenStreetMap contributors',
-                        style: TextStyle(fontSize: 11)),
-                  ),
+                      source: Text('© OpenStreetMap contributors',
+                          style: TextStyle(fontSize: 11)),
+                    ),
                   ],
                 ),
                 // Fixed pin: its tip sits exactly on the map centre.
@@ -98,13 +100,13 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                       borderRadius: BorderRadius.circular(AppColors.radius),
                       boxShadow: AppColors.shadow,
                     ),
-                    child: const Row(children: [
-                      Icon(Icons.open_with_rounded, size: 18, color: AppColors.g),
-                      SizedBox(width: 10),
+                    child: Row(children: [
+                      const Icon(Icons.open_with_rounded, size: 18, color: AppColors.g),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Drag the map to place the pin on the property',
-                          style: TextStyle(color: AppColors.soft, fontSize: 13),
+                          l.dragMap,
+                          style: const TextStyle(color: AppColors.soft, fontSize: 13),
                         ),
                       ),
                     ]),
@@ -152,7 +154,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                           const SizedBox(width: 6),
                           Text(
                             untouched
-                                ? 'Move the map to the property'
+                                ? l.moveMapHint
                                 : '${c.latitude.toStringAsFixed(6)}, ${c.longitude.toStringAsFixed(6)}',
                             style: const TextStyle(
                                 color: AppColors.soft, fontWeight: FontWeight.w600),
@@ -164,7 +166,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                           child: FilledButton.icon(
                             onPressed: untouched ? null : () => Navigator.pop(context, c),
                             icon: const Icon(Icons.check_rounded),
-                            label: const Text('Confirm location'),
+                            label: Text(l.confirmLocation),
                           ),
                         ),
                       ],

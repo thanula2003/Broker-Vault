@@ -14,7 +14,7 @@ import '../../state/data_changes.dart';
 import '../../widgets/common.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/utils/formatters.dart';
+import '../../l10n/l10n_ext.dart';
 import '../../services/location_service.dart';
 import '../../widgets/location_feedback.dart';
 import '../../widgets/map_preview.dart';
@@ -67,7 +67,6 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late String _landUnit = widget.existing?.landUnit ?? 'perches';
   late String _status = widget.existing?.status ?? 'available';
   late String? _district = (widget.existing?.district.isNotEmpty ?? false) ? widget.existing!.district : null;
-  late bool _negotiable = widget.existing?.negotiable ?? false;
 
   // Media
   late final List<PropertyMedia> _items = [...widget.existingMedia];
@@ -108,6 +107,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   int get _videoCount => _items.where((m) => m.isVideo).length;
 
   Future<void> _addMedia() async {
+    final l = context.l10n;
     final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -115,22 +115,22 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
             leading: const Icon(Icons.photo_library_outlined, color: AppColors.g),
-            title: const Text('Photos from gallery'),
+            title: Text(l.pickGallery),
             onTap: () => Navigator.pop(ctx, 'gallery'),
           ),
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined, color: AppColors.g),
-            title: const Text('Take a photo'),
+            title: Text(l.takePhoto),
             onTap: () => Navigator.pop(ctx, 'camera'),
           ),
           ListTile(
             leading: const Icon(Icons.video_library_outlined, color: AppColors.g),
-            title: const Text('Video from gallery'),
+            title: Text(l.videoGallery),
             onTap: () => Navigator.pop(ctx, 'video'),
           ),
           ListTile(
             leading: const Icon(Icons.videocam_outlined, color: AppColors.g),
-            title: const Text('Record a video'),
+            title: Text(l.recordVideo),
             onTap: () => Navigator.pop(ctx, 'record'),
           ),
         ]),
@@ -140,10 +140,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
     final isVideo = choice == 'video' || choice == 'record';
     if (isVideo && _videoCount >= AppConstants.maxVideosPerProperty) {
-      return _snack('Maximum ${AppConstants.maxVideosPerProperty} videos per property');
+      return _snack(l.maxVideos(AppConstants.maxVideosPerProperty));
     }
     if (!isVideo && _imageCount >= AppConstants.maxImagesPerProperty) {
-      return _snack('Maximum ${AppConstants.maxImagesPerProperty} photos per property');
+      return _snack(l.maxPhotos(AppConstants.maxImagesPerProperty));
     }
 
     List<XFile> files;
@@ -154,7 +154,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           final room = AppConstants.maxImagesPerProperty - _imageCount;
           if (files.length > room) {
             files = files.take(room).toList();
-            _snack('Only $room more photos allowed — extra ones skipped');
+            _snack(l.onlyMore(room));
           }
         case 'camera':
           final f = await _media.takePhoto();
@@ -164,7 +164,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           files = f == null ? [] : [f];
       }
     } on PlatformException catch (e) {
-      return _snack('Could not open ${isVideo ? 'video' : 'camera/gallery'}: ${e.message ?? e.code}');
+      final err = e.message ?? e.code;
+      return _snack(isVideo ? l.couldNotOpenVideo(err) : l.couldNotOpenCamera(err));
     }
     if (files.isEmpty) return;
 
@@ -187,6 +188,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
 
   Future<void> _mediaOptions(int index) async {
+    final l = context.l10n;
     final m = _items[index];
     final action = await showModalBottomSheet<String>(
       context: context,
@@ -196,29 +198,29 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           if (!m.isVideo)
             ListTile(
               leading: const Icon(Icons.star_outline_rounded, color: AppColors.gold),
-              title: const Text('Set as cover photo'),
+              title: Text(l.setCover),
               onTap: () => Navigator.pop(ctx, 'cover'),
             ),
           ListTile(
             leading: const Icon(Icons.visibility_outlined, color: AppColors.g),
-            title: const Text('View'),
+            title: Text(l.view),
             onTap: () => Navigator.pop(ctx, 'view'),
           ),
           if (index > 0)
             ListTile(
               leading: const Icon(Icons.arrow_back_rounded, color: AppColors.g),
-              title: const Text('Move left'),
+              title: Text(l.moveLeft),
               onTap: () => Navigator.pop(ctx, 'left'),
             ),
           if (index < _items.length - 1)
             ListTile(
               leading: const Icon(Icons.arrow_forward_rounded, color: AppColors.g),
-              title: const Text('Move right'),
+              title: Text(l.moveRight),
               onTap: () => Navigator.pop(ctx, 'right'),
             ),
           ListTile(
             leading: const Icon(Icons.delete_outline_rounded, color: AppColors.danger),
-            title: const Text('Remove', style: TextStyle(color: AppColors.danger)),
+            title: Text(l.remove, style: const TextStyle(color: AppColors.danger)),
             onTap: () => Navigator.pop(ctx, 'remove'),
           ),
         ]),
@@ -268,8 +270,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   // ---------------- Save / discard ----------------
 
   Future<void> _save() async {
+    final l = context.l10n;
     if (!_form.currentState!.validate()) {
-      return _snack('Please fix the highlighted fields');
+      return _snack(l.fixFields);
     }
     setState(() => _busy = true);
     final now = DateTime.now();
@@ -281,7 +284,6 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       listingType: _listingType,
       price: _parseD(_price.text),
       priceUnit: _priceUnit,
-      negotiable: _negotiable,
       landSize: AppConstants.showLandSize(_propertyType) ? _parseD(_landSize.text) : null,
       landUnit: _landUnit,
       floorAreaSqft: AppConstants.showFloorArea(_propertyType) ? _parseD(_floorArea.text) : null,
@@ -314,24 +316,25 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       await context.read<PropertyRepository>().save(property, media, removedMedia: _removedExisting);
       if (!mounted) return;
       context.read<DataChanges>().notify();
-      _snack(_isEdit ? 'Property updated' : 'Property saved');
+      _snack(_isEdit ? l.propertyUpdated : l.propertySaved);
       Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
         setState(() => _busy = false);
-        _snack('Could not save: $e');
+        _snack(l.couldNotSave('$e'));
       }
     }
   }
 
   Future<void> _handleBack() async {
     if (_busy) return;
+    final l = context.l10n;
     if (_dirty) {
       final discard = await confirmDialog(
         context,
-        title: 'Discard changes?',
-        message: 'Your unsaved changes will be lost.',
-        confirmText: 'Discard',
+        title: l.discardTitle,
+        message: l.discardMsg,
+        confirmText: l.discard,
       );
       if (!discard || !mounted) return;
     }
@@ -363,6 +366,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
 
   Future<void> _useCurrentLocation() async {
+    final l = context.l10n;
     setState(() => _locating = true);
     try {
       final pos = await LocationService.current();
@@ -372,7 +376,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         _lng = pos.longitude;
         _dirty = true;
       });
-      _snack('Location saved (accuracy about ${pos.accuracy.round()} m)');
+      _snack(l.locationSaved(pos.accuracy.round()));
     } on LocationException catch (e) {
       if (mounted) showLocationError(context, e);
     } finally {
@@ -401,6 +405,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -408,7 +413,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isEdit ? 'Edit property' : 'Add property'),
+          title: Text(_isEdit ? l.editProperty : l.addProperty),
           leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: _handleBack),
         ),
         body: AbsorbPointer(
@@ -419,18 +424,18 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
               children: [
-                _section('Photos & videos', Icons.photo_library_outlined, _mediaGrid()),
-                _section('Basic info', Icons.info_outline_rounded, _basicInfo()),
-                _section('Price & size', Icons.sell_outlined, _priceSize()),
-                _section('Location', Icons.location_on_outlined, _location()),
-                _section('Owner', Icons.person_outline_rounded, _owner()),
-                _section('Description', Icons.notes_rounded, TextFormField(
+                _section(l.secPhotos, Icons.photo_library_outlined, _mediaGrid()),
+                _section(l.secBasic, Icons.info_outline_rounded, _basicInfo()),
+                _section(l.secPrice, Icons.sell_outlined, _priceSize()),
+                _section(l.location, Icons.location_on_outlined, _location()),
+                _section(l.owner, Icons.person_outline_rounded, _owner()),
+                _section(l.description, Icons.notes_rounded, TextFormField(
                   controller: _description,
                   maxLines: 6,
                   minLines: 4,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'Road access, water, electricity, nearby town, deeds…',
+                  decoration: InputDecoration(
+                    hintText: l.descHint,
                     alignLabelWithHint: true,
                   ),
                 )),
@@ -449,7 +454,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
                   : const Icon(Icons.check_rounded),
-              label: Text(_isEdit ? 'Save changes' : 'Save property'),
+              label: Text(_isEdit ? l.saveChanges : l.saveProperty),
             ),
           ),
         ),
@@ -485,6 +490,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   Widget _gap() => const SizedBox(height: 12);
 
   Widget _mediaGrid() {
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -508,12 +514,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                   ),
                   child: _busy
                       ? const Center(child: CircularProgressIndicator(color: AppColors.g))
-                      : const Column(
+                      : Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.add_a_photo_outlined, color: AppColors.g),
-                            SizedBox(height: 4),
-                            Text('Add', style: TextStyle(color: AppColors.g, fontWeight: FontWeight.w600)),
+                            const Icon(Icons.add_a_photo_outlined, color: AppColors.g),
+                            const SizedBox(height: 4),
+                            Text(l.add, style: const TextStyle(color: AppColors.g, fontWeight: FontWeight.w600)),
                           ],
                         ),
                 ),
@@ -528,9 +534,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                 child: Stack(fit: StackFit.expand, children: [
                   m.isVideo ? const VideoTile(small: true) : LocalImage(relativePath: m.filePath, cacheWidth: 300),
                   if (isCover && !m.isVideo)
-                    const Positioned(
+                    Positioned(
                       left: 6, top: 6,
-                      child: Pill(text: 'COVER', bg: AppColors.gold, fg: Colors.white),
+                      child: Pill(text: l.cover, bg: AppColors.gold, fg: Colors.white),
                     ),
                 ]),
               ),
@@ -539,7 +545,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          '$_imageCount/${AppConstants.maxImagesPerProperty} photos · $_videoCount/${AppConstants.maxVideosPerProperty} videos · tap an item for options',
+          l.mediaSummary(_imageCount, AppConstants.maxImagesPerProperty, AppConstants.maxVideosPerProperty, _videoCount),
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
@@ -567,38 +573,40 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       );
 
   Widget _basicInfo() {
+    final l = context.l10n;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       TextFormField(
         controller: _title,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(labelText: 'Title *', hintText: 'e.g. 20P bare land near Kurunegala town'),
-        validator: (v) => (v == null || v.trim().length < 3) ? 'Enter a title (min 3 characters)' : null,
+        decoration: InputDecoration(labelText: l.titleLabel, hintText: l.titleHint),
+        validator: (v) => (v == null || v.trim().length < 3) ? l.titleError : null,
       ),
       _gap(),
-      _label('Listing type'),
-      _chips(AppConstants.listingTypes, _listingType, (v) => _listingType = v),
+      _label(l.listingTypeL),
+      _chips({for (final k in AppConstants.listingTypes.keys) k: l.listing(k)}, _listingType, (v) => _listingType = v),
       _gap(),
       InkWell(
         onTap: _pickType,
         borderRadius: BorderRadius.circular(AppColors.radius),
         child: InputDecorator(
-          decoration: const InputDecoration(
-            labelText: 'Property type *',
-            suffixIcon: Icon(Icons.arrow_drop_down_rounded, color: AppColors.g),
+          decoration: InputDecoration(
+            labelText: l.propertyTypeStar,
+            suffixIcon: const Icon(Icons.arrow_drop_down_rounded, color: AppColors.g),
           ),
           child: Text(
-            Fmt.type(_propertyType),
+            l.type(_propertyType),
             style: const TextStyle(color: AppColors.txt, fontSize: 16),
           ),
         ),
       ),
       _gap(),
-      _label('Status'),
-      _chips(AppConstants.statuses, _status, (v) => _status = v),
+      _label(l.statusL),
+      _chips({for (final k in AppConstants.statuses.keys) k: l.status(k)}, _status, (v) => _status = v),
     ]);
   }
 
   Widget _priceSize() {
+    final l = context.l10n;
     const numeric = TextInputType.numberWithOptions(decimal: true);
     final numFormat = [FilteringTextInputFormatter.allow(RegExp(r'[\d.,]'))];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -609,8 +617,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             controller: _price,
             keyboardType: numeric,
             inputFormatters: numFormat,
-            decoration: const InputDecoration(labelText: 'Price (Rs.)', prefixText: 'Rs. '),
-            validator: (v) => (v != null && v.trim().isNotEmpty && _parseD(v) == null) ? 'Invalid number' : null,
+            decoration: InputDecoration(labelText: l.priceRs, prefixText: '${l.rs} '),
+            validator: (v) => (v != null && v.trim().isNotEmpty && _parseD(v) == null) ? l.invalidNumber : null,
           ),
         ),
         const SizedBox(width: 10),
@@ -619,25 +627,16 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           child: DropdownButtonFormField<String>(
             initialValue: _priceUnit,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Unit'),
+            decoration: InputDecoration(labelText: l.unit),
             items: [
-              for (final e in AppConstants.priceUnits.entries)
-                DropdownMenuItem(value: e.key, child: Text(e.value)),
+              for (final k in AppConstants.priceUnits.keys)
+                DropdownMenuItem(value: k, child: Text(l.priceUnit(k))),
             ],
             onChanged: (v) => setState(() => _priceUnit = v ?? 'total'),
           ),
         ),
       ]),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        value: _negotiable,
-        activeThumbColor: AppColors.g,
-        title: const Text('Price negotiable'),
-        onChanged: (v) => setState(() {
-          _negotiable = v;
-          _dirty = true;
-        }),
-      ),
+      _gap(),
       if (AppConstants.showLandSize(_propertyType))
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
@@ -646,7 +645,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
               controller: _landSize,
               keyboardType: numeric,
               inputFormatters: numFormat,
-              decoration: const InputDecoration(labelText: 'Land size'),
+              decoration: InputDecoration(labelText: l.landSize),
             ),
           ),
           const SizedBox(width: 10),
@@ -655,10 +654,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             child: DropdownButtonFormField<String>(
               initialValue: _landUnit,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Unit'),
+              decoration: InputDecoration(labelText: l.unit),
               items: [
-                for (final e in AppConstants.landUnits.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value)),
+                for (final k in AppConstants.landUnits.keys)
+                  DropdownMenuItem(value: k, child: Text(l.landUnit(k))),
               ],
               onChanged: (v) => setState(() => _landUnit = v ?? 'perches'),
             ),
@@ -670,7 +669,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           controller: _floorArea,
           keyboardType: numeric,
           inputFormatters: numFormat,
-          decoration: const InputDecoration(labelText: 'Floor area (sqft)'),
+          decoration: InputDecoration(labelText: l.floorAreaSqft),
         ),
       ],
       if (_showRooms) ...[
@@ -681,7 +680,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
               controller: _bedrooms,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'Bedrooms'),
+              decoration: InputDecoration(labelText: l.bedrooms),
             ),
           ),
           const SizedBox(width: 10),
@@ -690,7 +689,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
               controller: _bathrooms,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'Bathrooms'),
+              decoration: InputDecoration(labelText: l.bathrooms),
             ),
           ),
         ]),
@@ -699,13 +698,14 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
 
   Widget _location() {
+    final l = context.l10n;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       DropdownButtonFormField<String>(
         initialValue: _district,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'District'),
+        decoration: InputDecoration(labelText: l.district),
         items: [
-          for (final d in AppConstants.districts) DropdownMenuItem(value: d, child: Text(d)),
+          for (final d in AppConstants.districts) DropdownMenuItem(value: d, child: Text(l.districtName(d))),
         ],
         onChanged: (v) => setState(() => _district = v),
       ),
@@ -713,7 +713,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       TextFormField(
         controller: _city,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(labelText: 'City / town', hintText: 'e.g. Kurunegala'),
+        decoration: InputDecoration(labelText: l.cityTown, hintText: l.cityHint),
       ),
       _gap(),
       TextFormField(
@@ -721,7 +721,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         textCapitalization: TextCapitalization.words,
         maxLines: 2,
         minLines: 1,
-        decoration: const InputDecoration(labelText: 'Address / directions'),
+        decoration: InputDecoration(labelText: l.address),
       ),
       const SizedBox(height: 18),
       _mapLocation(),
@@ -729,9 +729,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
 
   Widget _mapLocation() {
+    final l = context.l10n;
     final has = _lat != null && _lng != null;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _label('Map location'),
+      _label(l.mapLocation),
       if (has) ...[
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
@@ -744,7 +745,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         ),
       ] else
         Text(
-          'No pin yet. Add one so you can open the exact spot later.',
+          l.noPin,
           style: Theme.of(context).textTheme.bodySmall,
         ),
       const SizedBox(height: 10),
@@ -759,7 +760,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.g),
                   )
                 : const Icon(Icons.my_location_rounded),
-            label: const Text('My location'),
+            label: Text(l.myLocation),
           ),
         ),
         const SizedBox(width: 10),
@@ -767,7 +768,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           child: FilledButton.icon(
             onPressed: _pickOnMap,
             icon: const Icon(Icons.map_outlined),
-            label: Text(has ? 'Adjust pin' : 'Pick on map'),
+            label: Text(has ? l.adjustPin : l.pickOnMap),
           ),
         ),
       ]),
@@ -779,16 +780,17 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             _dirty = true;
           }),
           icon: const Icon(Icons.location_off_outlined, size: 18, color: AppColors.danger),
-          label: const Text('Remove pin', style: TextStyle(color: AppColors.danger)),
+          label: Text(l.removePin, style: const TextStyle(color: AppColors.danger)),
         ),
     ]);
   }
 
   Widget _owner() {
+    final l = context.l10n;
     String? phoneValidator(String? v, {bool required = false}) {
       final s = (v ?? '').replaceAll(RegExp(r'[^\d+]'), '');
-      if (s.isEmpty) return required ? 'Enter the owner phone number' : null;
-      if (s.length < 9 || s.length > 15) return 'Enter a valid phone number';
+      if (s.isEmpty) return required ? l.phoneRequired : null;
+      if (s.length < 9 || s.length > 15) return l.phoneInvalid;
       return null;
     }
 
@@ -796,16 +798,16 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       TextFormField(
         controller: _ownerName,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(labelText: 'Owner name', prefixIcon: Icon(Icons.person_outline_rounded)),
+        decoration: InputDecoration(labelText: l.ownerName, prefixIcon: const Icon(Icons.person_outline_rounded)),
       ),
       _gap(),
       TextFormField(
         controller: _ownerPhone,
         keyboardType: TextInputType.phone,
-        decoration: const InputDecoration(
-          labelText: 'Owner phone *',
-          hintText: '07X XXX XXXX',
-          prefixIcon: Icon(Icons.phone_outlined),
+        decoration: InputDecoration(
+          labelText: l.ownerPhoneStar,
+          hintText: l.ownerPhoneHint,
+          prefixIcon: const Icon(Icons.phone_outlined),
         ),
         validator: (v) => phoneValidator(v, required: true),
       ),
@@ -813,7 +815,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       TextFormField(
         controller: _ownerPhone2,
         keyboardType: TextInputType.phone,
-        decoration: const InputDecoration(labelText: 'Second phone (optional)', prefixIcon: Icon(Icons.phone_outlined)),
+        decoration: InputDecoration(labelText: l.secondPhone, prefixIcon: const Icon(Icons.phone_outlined)),
         validator: phoneValidator,
       ),
     ]);

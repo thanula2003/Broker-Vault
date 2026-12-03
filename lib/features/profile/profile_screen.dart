@@ -5,9 +5,12 @@ import 'package:provider/provider.dart';
 import '../../core/constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/repositories/property_repository.dart';
+import '../../l10n/l10n_ext.dart';
 import '../../services/auth_service.dart';
 import '../../services/media_service.dart';
 import '../../state/data_changes.dart';
+import '../../state/locale_controller.dart';
+import '../../widgets/language_selector.dart';
 import '../../widgets/common.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -60,11 +63,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _signOut() async {
+    final l = context.l10n;
     final ok = await confirmDialog(
       context,
-      title: 'Sign out?',
-      message: 'Your listings stay saved on this device and will be here when you sign in again with the same Google account.',
-      confirmText: 'Sign out',
+      title: l.signOutTitle,
+      message: l.signOutMsg,
+      confirmText: l.signOut,
     );
     if (ok) await AuthService.instance.signOut();
   }
@@ -72,8 +76,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final u = widget.user;
+    final l = context.l10n;
+    final langName = LocaleController.languages[context.watch<LocaleController>().code] ?? '';
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(l.navProfile)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -99,7 +105,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(u.displayName ?? 'Broker',
+                  Text(u.displayName ?? l.broker,
                       style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(u.email ?? '', style: TextStyle(color: Colors.white.withValues(alpha: .85))),
@@ -109,9 +115,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 14),
           Row(children: [
-            Expanded(child: _stat(Icons.home_work_outlined, 'Properties', _count?.toString() ?? '…')),
+            Expanded(child: _stat(Icons.home_work_outlined, l.properties, _count?.toString() ?? '…')),
             const SizedBox(width: 12),
-            Expanded(child: _stat(Icons.sd_storage_outlined, 'Media storage', _size(_bytes))),
+            Expanded(child: _stat(Icons.sd_storage_outlined, l.mediaStorage, _size(_bytes))),
           ]),
           const SizedBox(height: 14),
           Container(
@@ -121,19 +127,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               borderRadius: BorderRadius.circular(AppColors.radius),
               border: Border.all(color: AppColors.gold.withValues(alpha: .4)),
             ),
-            child: const Row(children: [
-              Icon(Icons.cloud_upload_outlined, color: AppColors.gold, size: 30),
-              SizedBox(width: 14),
+            child: Row(children: [
+              const Icon(Icons.cloud_upload_outlined, color: AppColors.gold, size: 30),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text('Cloud Backup', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.txt, fontSize: 15)),
-                    Pill(text: 'COMING SOON', bg: AppColors.gold, fg: Colors.white),
+                    Text(l.cloudBackup, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.txt, fontSize: 15)),
+                    Pill(text: l.comingSoon, bg: AppColors.gold, fg: Colors.white),
                   ]),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
-                    'Your data is stored only on this phone for now. Premium cloud backup will keep it safe if your phone is lost.',
-                    style: TextStyle(color: AppColors.soft, fontSize: 13),
+                    l.cloudMsg,
+                    style: const TextStyle(color: AppColors.soft, fontSize: 13),
                   ),
                 ]),
               ),
@@ -142,15 +148,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 14),
           Card(
             child: Column(children: [
-              const ListTile(
-                leading: Icon(Icons.info_outline_rounded, color: AppColors.g),
-                title: Text('About'),
-                subtitle: Text('${AppConstants.appName} v1.0.0'),
+              ListTile(
+                leading: const Icon(Icons.language_rounded, color: AppColors.g),
+                title: Text(l.language),
+                subtitle: Text(langName),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => showLanguageSheet(context),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.info_outline_rounded, color: AppColors.g),
+                title: Text(l.about),
+                subtitle: const Text('${AppConstants.appName} v1.0.0'),
               ),
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.logout_rounded, color: AppColors.danger),
-                title: const Text('Sign out', style: TextStyle(color: AppColors.danger)),
+                title: Text(l.signOut, style: const TextStyle(color: AppColors.danger)),
                 onTap: _signOut,
               ),
             ]),
